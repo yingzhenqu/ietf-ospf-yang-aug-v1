@@ -83,12 +83,48 @@ module ietf-ospf-flex-algo {
      described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
      they appear in all capitals, as shown here.";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial Version";
     reference
       "RFC XXXX: A YANG Data Model for OSPF Application-Specific
                  Link Attributes and Flexible Algorithm";
+  }
+
+  /* Typedefs */
+
+  typedef fad-metric-type {
+    type union {
+      type iana-metric-types:metric-type;
+      type uint8;
+    }
+    description
+      "Flexible Algorithm Definition (FAD) Metric-Type.  Metric-Types
+       in the IANA 'IGP Metric-Type' registry are represented by
+       their enumeration name.  The numeric value is used for
+       Metric-Types that are not represented in the
+       'iana-igp-metric-types' module supported by the server, e.g.,
+       user-defined Metric-Types (128-255) or Metric-Types
+       allocated after the server's version of that module.";
+    reference
+      "RFC 9350: IGP Flexible Algorithm, Section 5.1
+       RFC 9843: IGP Flexible Algorithms: Bandwidth, Delay,
+                 Metrics, and Constraints, Section 5.1";
+  }
+
+  typedef fad-calc-type {
+    type union {
+      type iana-algo-types:algo-type;
+      type uint8;
+    }
+    description
+      "Flexible Algorithm Definition (FAD) Calculation-Type.
+       Calculation-Types in the IANA 'IGP Algorithm Types' registry
+       are represented by their enumeration name.  The numeric value
+       is used for Calculation-Types that are not represented in the
+       'iana-igp-algo-types' module supported by the server.";
+    reference
+      "RFC 9350: IGP Flexible Algorithm, Section 5.1";
   }
 
   /* Identities */
@@ -141,12 +177,12 @@ module ietf-ospf-flex-algo {
              should only be a single FAD TLV per algorithm number.";
         }
         leaf metric-type {
-          type iana-metric-types:metric-type;
+          type fad-metric-type;
           description
             "Type of metric to be used during the calculation.";
         }
         leaf calc-type {
-          type iana-algo-types:algo-type;
+          type fad-calc-type;
           description
             "IGP algorithm types, value from 0 to 127 as
              defined under 'Interior Gateway Protocol (IGP)
@@ -227,7 +263,7 @@ module ietf-ospf-flex-algo {
           type uint8;
           description
             "Flex-algo number - A value not in the inclusive range
-             of 128-255 is an invalid FAD TLV specification.";
+             of 128-255 is an invalid FAPM Sub-TLV specification.";
         }
         leaf-list fapm-flag {
           type identityref {
@@ -309,7 +345,7 @@ module ietf-ospf-flex-algo {
             "Enable to advertise the flex-algo definition.";
         }
         container admin-groups {
-          if-feature "te-types:named-extended-admin-groups";
+          if-feature "te-types:extended-admin-groups";
           leaf exclude-admin-group {
             type te-types:extended-admin-group;
             description
@@ -319,16 +355,14 @@ module ietf-ospf-flex-algo {
           leaf include-any-admin-group {
             type te-types:extended-admin-group;
             description
-              "The flex-algo include-any admin group. Note that the
-               presence of more than one Include-Any Extended Admin
-              Group will result in an invalid FAD TLV.";
+              "Include-any rule used during the flex-algo
+               path computation.";
           }
           leaf include-all-admin-group {
             type te-types:extended-admin-group;
             description
-              "The flex-algo include-all admin group. Note that the
-               presence of more than one Include-All Extended Admin
-               Group will result in an invalid FAD TLV.";
+              "Include-all rule used during the flex-algo
+               path computation.";
           }
           description
             "Specify links for the flex-algo path computation.";
@@ -347,9 +381,14 @@ module ietf-ospf-flex-algo {
              'Interior Gateway Protocol (IGP) Parameters' registry.";
         }
         leaf metric-type {
-          type iana-metric-types:metric-type;
+          type fad-metric-type;
+          default "igp-metric";
           description
-            "Type of metric to be used during the calculation.";
+            "Type of metric to be used during the calculation.  A
+             numeric value is used for a user-defined Metric-Type
+             (128-255) or a Metric-Type not represented in the
+             'iana-igp-metric-types' module supported by the
+             server.";
         }
         container prefix-metric {
           presence "Use flex-algo specific prefix metric.";
@@ -545,7 +584,7 @@ module ietf-ospf-flex-algo {
        + "/rt:type, 'ospf:ospfv3')" {
       description
         "This augmentation is only valid for OSPFv3
-         E-Router LSAs";
+         E-Inter-Area-Prefix LSAs.";
     }
     uses fapm-sub-tlvs;
     description
@@ -572,6 +611,27 @@ module ietf-ospf-flex-algo {
       "OSPFv3 AS-Scoped External Prefix TLV.";
   }
 
+  /* Flex-algo prefix metric Sub-TLV in OSPFv3 E-NSSA LSA
+     External Prefix TLV */
+
+  augment "/rt:routing/"
+        + "rt:control-plane-protocols/rt:control-plane-protocol/"
+        + "ospf:ospf/ospf:areas/ospf:area/ospf:database/"
+        + "ospf:area-scope-lsa-type/ospf:area-scope-lsas/"
+        + "ospf:area-scope-lsa/ospf:version/ospf:ospfv3/"
+        + "ospf:ospfv3/ospf:body/ospfv3-e-lsa:e-nssa/"
+        + "ospfv3-e-lsa:e-external-tlvs/"
+        + "ospfv3-e-lsa:external-prefix-tlv" {
+    when "derived-from-or-self(../../../../../../../../../../../.."
+       + "/rt:type, 'ospf:ospfv3')" {
+      description
+        "This augmentation is only valid for OSPFv3.";
+    }
+    uses fapm-sub-tlvs;
+    description
+      "OSPFv3 Area-Scoped E-NSSA LSA External Prefix TLV.";
+  }
+
   /* OSPFv2 Extended Inter-Area ASBR LSA */
 
   augment "/rt:routing/"
@@ -590,6 +650,13 @@ module ietf-ospf-flex-algo {
       "OSPFv2 Extended Inter-Area ASBR LSA in type 10
        opaque LSA.";
     container eia-asbr-opaque {
+      when "../../../ospf:header/ospf:opaque-type = 11" {
+        description
+          "Only applies to OSPFv2 Extended Inter-Area ASBR
+           (EIA-ASBR) Opaque LSAs (Opaque Type 11).";
+        reference
+          "RFC 9350: IGP Flexible Algorithm, Section 10.1";
+      }
       container eia-asbr-tlv {
         leaf asbr-rtr-id {
           type rt-types:router-id;
@@ -648,7 +715,14 @@ module ietf-ospf-flex-algo {
          is indicative of an invalid FAD algorithm specification.";
     }
     description
-      "This notification is sent when an OSPF instance does not
-       support this flex-algo.";
+      "This notification is sent when an OSPF instance is
+       configured to participate in a flex-algo but cannot
+       support the Flexible Algorithm Definition (FAD) selected
+       for it, e.g., because the FAD includes an unsupported
+       Calculation-Type, Metric-Type, sub-TLV, or flag.  In this
+       case, the OSPF instance does not participate in the
+       flex-algo.";
+    reference
+      "RFC 9350: IGP Flexible Algorithm, Section 5.3";
   }
 }

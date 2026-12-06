@@ -12,7 +12,7 @@
 <?rfc sortrefs="yes"?>
 <?rfc rfcedstyle="yes" ?>
 <?rfc subcompact="no" ?>
-<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" docName="draft-ietf-lsr-ospf-flex-algo-yang-16"
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" docName="draft-ietf-lsr-ospf-flex-algo-yang-17"
      ipr="trust200902" obsoletes="" updates="8665, 9350, 9843" submissionType="IETF" xml:lang="en" tocInclude="true"
      symRefs="true" sortRefs="true" version="3" consensus="true">
   <!-- xml2rfc v2v3 conversion 3.12.10 -->
@@ -28,7 +28,7 @@
          full title is longer than 39 characters -->
 
   <title abbrev="OSPF ASLA and Flex-Algo YANG">A YANG Data Model for OSPF Application-Specific Link Attributes and Flexible Algorithm </title>
-    <seriesInfo name="Internet-Draft" value="draft-ietf-lsr-ospf-flex-algo-yang-16"/>
+    <seriesInfo name="Internet-Draft" value="draft-ietf-lsr-ospf-flex-algo-yang-17"/>
     <!-- add 'role="editor"' below for the editors if appropriate -->
 
     <!-- Another author who claims to be an editor -->
@@ -61,8 +61,8 @@
 
     <!-- Meta-data Declarations -->
 
-    <area>General</area>
-    <workgroup>Internet</workgroup>
+    <area>Routing</area>
+    <workgroup>Link State Routing</workgroup>
     <!-- WG name at the upperleft corner of the doc,
          IETF is fine for individual submissions.
    If this element is not present, the default is "Network Working Group",
@@ -135,6 +135,12 @@
           corresponding legacy attributes are added.
         </t>
         <t>
+          There is no advertisement mode configuration for the Flexible
+          Algorithm application (X-bit). Flexible Algorithm only uses
+          application-specific link attributes advertised with the X-bit
+          set, as specified in Section 12 of <xref target="RFC9350"/>.
+        </t>
+        <t>
           The OSPF interfaces are augmented with ASLA configuration. </t> 
         <t>
           In addition,
@@ -142,8 +148,10 @@
           include the TLVs defined in <xref target="RFC9492"/>.
         </t>
         <t>
-          This YANG module references <xref target="RFC8349"/>, <xref target="RFC9129"/>,
-          <xref target="RFC9350"/>, <xref target="RFC9492"/>, and <xref target="RFC9587"/>.
+          This YANG module references <xref target="RFC3630"/>, <xref target="RFC7684"/>,
+          <xref target="RFC8349"/>, <xref target="RFC8362"/>, <xref target="RFC8776"/>,
+          <xref target="RFC9129"/>, <xref target="RFC9350"/>, <xref target="RFC9492"/>,
+          and <xref target="RFC9587"/>.
         </t>
 
 <artwork align="left" name="" type="" alt=""><![CDATA[
@@ -206,7 +214,7 @@ module: ietf-ospf-link-attr
                    +--ro length?   uint16
                    +--ro value?    yang:hex-string
 ]]></artwork>
-<sourcecode name="ietf-ospf-link-attr@2026-07-09.yang" type="" markers="true"><![CDATA[
+<sourcecode name="ietf-ospf-link-attr@2026-12-06.yang" type="" markers="true"><![CDATA[
 module ietf-ospf-link-attr {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:ietf-ospf-link-attr";
@@ -280,7 +288,7 @@ module ietf-ospf-link-attr {
      described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
      they appear in all capitals, as shown here.";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial version";
     reference
@@ -442,7 +450,7 @@ module ietf-ospf-link-attr {
         type attr-advertise-mode;
         default "app-specific";
         description
-          "Advertisement for Link Free Alternates (LFA) - The
+          "Advertisement for Loop-Free Alternates (LFA) - The
            default will be 'app-specific'. ASLA advertisements will
            be advertised and used by default unless specified
            otherwise.";
@@ -553,8 +561,10 @@ module ietf-ospf-link-attr {
         include the various TLVs defined in <xref target="RFC9350"/>.
       </t>
       <t>
-        This YANG module references <xref target="RFC8349"/>, <xref target="RFC9129"/>,
-        <xref target="RFC9350"/>, and <xref target="RFC9587"/>.
+        This YANG module references <xref target="RFC4203"/>, <xref target="RFC7308"/>,
+        <xref target="RFC8294"/>, <xref target="RFC8349"/>, <xref target="RFC8776"/>,
+        <xref target="RFC9129"/>, <xref target="RFC9350"/>, <xref target="RFC9587"/>,
+        and <xref target="RFC9843"/>.
       </t>
 <artwork align="left" name="" type="" alt=""><![CDATA[
 module: ietf-ospf-flex-algo
@@ -565,8 +575,7 @@ module: ietf-ospf-flex-algo
        +--rw flex-algo* [algo-number]
           +--rw algo-number             uint8
           +--rw advertise-definition?   boolean
-          +--rw admin-groups
-          |       {te-types:named-extended-admin-groups}?
+          +--rw admin-groups {te-types:extended-admin-groups}?
           |  +--rw exclude-admin-group?
           |  |       te-types:extended-admin-group
           |  +--rw include-any-admin-group?
@@ -575,8 +584,7 @@ module: ietf-ospf-flex-algo
           |          te-types:extended-admin-group
           +--rw exclude-srlg*           te-types:srlg
           +--rw calc-type?              iana-algo-types:algo-type
-          +--rw metric-type?
-          |       iana-metric-types:metric-type
+          +--rw metric-type?            fad-metric-type
           +--rw prefix-metric!
           +--rw priority?               uint8
   augment /rt:routing/rt:control-plane-protocols
@@ -589,9 +597,8 @@ module: ietf-ospf-flex-algo
     +--ro fad-tlvs
        +--ro fad-tlv* []
           +--ro algo-number?            uint8
-          +--ro metric-type?
-          |       iana-metric-types:metric-type
-          +--ro calc-type?              iana-algo-types:algo-type
+          +--ro metric-type?            fad-metric-type
+          +--ro calc-type?              fad-calc-type
           +--ro priority?               uint8
           +--ro fa-ex-ag-sub-tlv
           |  +--ro extended-admin-group?
@@ -620,9 +627,8 @@ module: ietf-ospf-flex-algo
     +--ro fad-tlvs
        +--ro fad-tlv* []
           +--ro algo-number?            uint8
-          +--ro metric-type?
-          |       iana-metric-types:metric-type
-          +--ro calc-type?              iana-algo-types:algo-type
+          +--ro metric-type?            fad-metric-type
+          +--ro calc-type?              fad-calc-type
           +--ro priority?               uint8
           +--ro fa-ex-ag-sub-tlv
           |  +--ro extended-admin-group?
@@ -650,9 +656,8 @@ module: ietf-ospf-flex-algo
     +--ro fad-tlvs
        +--ro fad-tlv* []
           +--ro algo-number?            uint8
-          +--ro metric-type?
-          |       iana-metric-types:metric-type
-          +--ro calc-type?              iana-algo-types:algo-type
+          +--ro metric-type?            fad-metric-type
+          +--ro calc-type?              fad-calc-type
           +--ro priority?               uint8
           +--ro fa-ex-ag-sub-tlv
           |  +--ro extended-admin-group?
@@ -682,9 +687,8 @@ module: ietf-ospf-flex-algo
     +--ro fad-tlvs
        +--ro fad-tlv* []
           +--ro algo-number?            uint8
-          +--ro metric-type?
-          |       iana-metric-types:metric-type
-          +--ro calc-type?              iana-algo-types:algo-type
+          +--ro metric-type?            fad-metric-type
+          +--ro calc-type?              fad-calc-type
           +--ro priority?               uint8
           +--ro fa-ex-ag-sub-tlv
           |  +--ro extended-admin-group?
@@ -713,9 +717,8 @@ module: ietf-ospf-flex-algo
     +--ro fad-tlvs
        +--ro fad-tlv* []
           +--ro algo-number?            uint8
-          +--ro metric-type?
-          |       iana-metric-types:metric-type
-          +--ro calc-type?              iana-algo-types:algo-type
+          +--ro metric-type?            fad-metric-type
+          +--ro calc-type?              fad-calc-type
           +--ro priority?               uint8
           +--ro fa-ex-ag-sub-tlv
           |  +--ro extended-admin-group?
@@ -743,9 +746,8 @@ module: ietf-ospf-flex-algo
     +--ro fad-tlvs
        +--ro fad-tlv* []
           +--ro algo-number?            uint8
-          +--ro metric-type?
-          |       iana-metric-types:metric-type
-          +--ro calc-type?              iana-algo-types:algo-type
+          +--ro metric-type?            fad-metric-type
+          +--ro calc-type?              fad-calc-type
           +--ro priority?               uint8
           +--ro fa-ex-ag-sub-tlv
           |  +--ro extended-admin-group?
@@ -828,6 +830,18 @@ module: ietf-ospf-flex-algo
             /rt:control-plane-protocol/ospf:ospf/ospf:areas
             /ospf:area/ospf:database/ospf:area-scope-lsa-type
             /ospf:area-scope-lsas/ospf:area-scope-lsa/ospf:version
+            /ospf:ospfv3/ospf:ospfv3/ospf:body/ospfv3-e-lsa:e-nssa
+            /ospfv3-e-lsa:e-external-tlvs
+            /ospfv3-e-lsa:external-prefix-tlv:
+    +--ro fapm-sub-tlvs
+       +--ro fapm-sub-tlv* []
+          +--ro algo-number?   uint8
+          +--ro fapm-flag*     identityref
+          +--ro metric?        uint32
+  augment /rt:routing/rt:control-plane-protocols
+            /rt:control-plane-protocol/ospf:ospf/ospf:areas
+            /ospf:area/ospf:database/ospf:area-scope-lsa-type
+            /ospf:area-scope-lsas/ospf:area-scope-lsa/ospf:version
             /ospf:ospfv2/ospf:ospfv2/ospf:body/ospf:opaque:
     +--ro eia-asbr-opaque
        +--ro eia-asbr-tlv
@@ -864,7 +878,7 @@ module: ietf-ospf-flex-algo
        +--ro routing-protocol-name?   leafref
        +--ro algo-number?             uint8
 ]]></artwork>
-<sourcecode name="ietf-ospf-flex-algo@2026-07-09.yang" type="" markers="true"><![CDATA[
+<sourcecode name="ietf-ospf-flex-algo@2026-12-06.yang" type="" markers="true"><![CDATA[
 module ietf-ospf-flex-algo {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:ietf-ospf-flex-algo";
@@ -950,12 +964,48 @@ module ietf-ospf-flex-algo {
      described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
      they appear in all capitals, as shown here.";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial Version";
     reference
       "RFC XXXX: A YANG Data Model for OSPF Application-Specific
                  Link Attributes and Flexible Algorithm";
+  }
+
+  /* Typedefs */
+
+  typedef fad-metric-type {
+    type union {
+      type iana-metric-types:metric-type;
+      type uint8;
+    }
+    description
+      "Flexible Algorithm Definition (FAD) Metric-Type.  Metric-Types
+       in the IANA 'IGP Metric-Type' registry are represented by
+       their enumeration name.  The numeric value is used for
+       Metric-Types that are not represented in the
+       'iana-igp-metric-types' module supported by the server, e.g.,
+       user-defined Metric-Types (128-255) or Metric-Types
+       allocated after the server's version of that module.";
+    reference
+      "RFC 9350: IGP Flexible Algorithm, Section 5.1
+       RFC 9843: IGP Flexible Algorithms: Bandwidth, Delay,
+                 Metrics, and Constraints, Section 5.1";
+  }
+
+  typedef fad-calc-type {
+    type union {
+      type iana-algo-types:algo-type;
+      type uint8;
+    }
+    description
+      "Flexible Algorithm Definition (FAD) Calculation-Type.
+       Calculation-Types in the IANA 'IGP Algorithm Types' registry
+       are represented by their enumeration name.  The numeric value
+       is used for Calculation-Types that are not represented in the
+       'iana-igp-algo-types' module supported by the server.";
+    reference
+      "RFC 9350: IGP Flexible Algorithm, Section 5.1";
   }
 
   /* Identities */
@@ -1008,12 +1058,12 @@ module ietf-ospf-flex-algo {
              should only be a single FAD TLV per algorithm number.";
         }
         leaf metric-type {
-          type iana-metric-types:metric-type;
+          type fad-metric-type;
           description
             "Type of metric to be used during the calculation.";
         }
         leaf calc-type {
-          type iana-algo-types:algo-type;
+          type fad-calc-type;
           description
             "IGP algorithm types, value from 0 to 127 as
              defined under 'Interior Gateway Protocol (IGP)
@@ -1094,7 +1144,7 @@ module ietf-ospf-flex-algo {
           type uint8;
           description
             "Flex-algo number - A value not in the inclusive range
-             of 128-255 is an invalid FAD TLV specification.";
+             of 128-255 is an invalid FAPM Sub-TLV specification.";
         }
         leaf-list fapm-flag {
           type identityref {
@@ -1176,7 +1226,7 @@ module ietf-ospf-flex-algo {
             "Enable to advertise the flex-algo definition.";
         }
         container admin-groups {
-          if-feature "te-types:named-extended-admin-groups";
+          if-feature "te-types:extended-admin-groups";
           leaf exclude-admin-group {
             type te-types:extended-admin-group;
             description
@@ -1186,16 +1236,14 @@ module ietf-ospf-flex-algo {
           leaf include-any-admin-group {
             type te-types:extended-admin-group;
             description
-              "The flex-algo include-any admin group. Note that the
-               presence of more than one Include-Any Extended Admin
-              Group will result in an invalid FAD TLV.";
+              "Include-any rule used during the flex-algo
+               path computation.";
           }
           leaf include-all-admin-group {
             type te-types:extended-admin-group;
             description
-              "The flex-algo include-all admin group. Note that the
-               presence of more than one Include-All Extended Admin
-               Group will result in an invalid FAD TLV.";
+              "Include-all rule used during the flex-algo
+               path computation.";
           }
           description
             "Specify links for the flex-algo path computation.";
@@ -1214,9 +1262,14 @@ module ietf-ospf-flex-algo {
              'Interior Gateway Protocol (IGP) Parameters' registry.";
         }
         leaf metric-type {
-          type iana-metric-types:metric-type;
+          type fad-metric-type;
+          default "igp-metric";
           description
-            "Type of metric to be used during the calculation.";
+            "Type of metric to be used during the calculation.  A
+             numeric value is used for a user-defined Metric-Type
+             (128-255) or a Metric-Type not represented in the
+             'iana-igp-metric-types' module supported by the
+             server.";
         }
         container prefix-metric {
           presence "Use flex-algo specific prefix metric.";
@@ -1412,7 +1465,7 @@ module ietf-ospf-flex-algo {
        + "/rt:type, 'ospf:ospfv3')" {
       description
         "This augmentation is only valid for OSPFv3
-         E-Router LSAs";
+         E-Inter-Area-Prefix LSAs.";
     }
     uses fapm-sub-tlvs;
     description
@@ -1439,6 +1492,27 @@ module ietf-ospf-flex-algo {
       "OSPFv3 AS-Scoped External Prefix TLV.";
   }
 
+  /* Flex-algo prefix metric Sub-TLV in OSPFv3 E-NSSA LSA
+     External Prefix TLV */
+
+  augment "/rt:routing/"
+        + "rt:control-plane-protocols/rt:control-plane-protocol/"
+        + "ospf:ospf/ospf:areas/ospf:area/ospf:database/"
+        + "ospf:area-scope-lsa-type/ospf:area-scope-lsas/"
+        + "ospf:area-scope-lsa/ospf:version/ospf:ospfv3/"
+        + "ospf:ospfv3/ospf:body/ospfv3-e-lsa:e-nssa/"
+        + "ospfv3-e-lsa:e-external-tlvs/"
+        + "ospfv3-e-lsa:external-prefix-tlv" {
+    when "derived-from-or-self(../../../../../../../../../../../.."
+       + "/rt:type, 'ospf:ospfv3')" {
+      description
+        "This augmentation is only valid for OSPFv3.";
+    }
+    uses fapm-sub-tlvs;
+    description
+      "OSPFv3 Area-Scoped E-NSSA LSA External Prefix TLV.";
+  }
+
   /* OSPFv2 Extended Inter-Area ASBR LSA */
 
   augment "/rt:routing/"
@@ -1457,6 +1531,13 @@ module ietf-ospf-flex-algo {
       "OSPFv2 Extended Inter-Area ASBR LSA in type 10
        opaque LSA.";
     container eia-asbr-opaque {
+      when "../../../ospf:header/ospf:opaque-type = 11" {
+        description
+          "Only applies to OSPFv2 Extended Inter-Area ASBR
+           (EIA-ASBR) Opaque LSAs (Opaque Type 11).";
+        reference
+          "RFC 9350: IGP Flexible Algorithm, Section 10.1";
+      }
       container eia-asbr-tlv {
         leaf asbr-rtr-id {
           type rt-types:router-id;
@@ -1515,8 +1596,15 @@ module ietf-ospf-flex-algo {
          is indicative of an invalid FAD algorithm specification.";
     }
     description
-      "This notification is sent when an OSPF instance does not
-       support this flex-algo.";
+      "This notification is sent when an OSPF instance is
+       configured to participate in a flex-algo but cannot
+       support the Flexible Algorithm Definition (FAD) selected
+       for it, e.g., because the FAD includes an unsupported
+       Calculation-Type, Metric-Type, sub-TLV, or flag.  In this
+       case, the OSPF instance does not participate in the
+       flex-algo.";
+    reference
+      "RFC 9350: IGP Flexible Algorithm, Section 5.3";
   }
 }
 ]]></sourcecode>
@@ -1525,14 +1613,14 @@ module ietf-ospf-flex-algo {
 <section anchor="Security" numbered="true" toc="default"> <name>Security Considerations</name>
   <t>
     This section is modeled after the template described in
-<xref target="RFC9907" section="3.7.1" format="default" sectionFormat="of" derivedLink="https://rfc-editor.org/rfc/rfc9907#section-3.7.1" derivedContent="RFC9907"/>.
+<xref target="RFC9907" section="3.7.1" format="default" sectionFormat="of"/>.
  </t>
  <t>
    The YANG modules defined in this document are
    designed to be accessed via YANG-based management protocols, such as
    NETCONF <xref target="RFC6241"/> and RESTCONF <xref target="RFC8040"/>.
    These protocols have to use a secure transport layer (e.g., SSH
-   <xref target="RFC4252"/>,  TLS <xref target="I-D.ietf-tls-rfc8446bis"/>, and
+   <xref target="RFC4252"/>,  TLS <xref target="RFC9846"/>, and
    QUIC <xref target="RFC9000"/>) and have to use mutual authentication.
  </t>
 
@@ -1699,14 +1787,14 @@ module ietf-ospf-flex-algo {
           <td align="left" colspan="1" rowspan="1">SPF</td>
           <td align="left" colspan="1" rowspan="1">Shortest Path First (SPF) algorithm based on link metric. This is the standard shortest path algorithm as computed by the IGP protocol. Consistent with the deployed practice for link-state protocols, Algorithm 0 permits any node to overwrite the SPF path with a different path based on its local policy.</td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC8665" format="default" sectionFormat="of" derivedContent="RFC8665"/></td>
+            <xref target="RFC8665" format="default" sectionFormat="of"/></td>
         </tr>
         <tr>
           <td align="left" colspan="1" rowspan="1">1</td>
           <td align="left" colspan="1" rowspan="1">Strict SPF</td>
           <td align="left" colspan="1" rowspan="1">Strict Shortest Path First (SPF) algorithm based on link metric. The algorithm is identical to Algorithm 0 but Algorithm 1 requires that all nodes along the path will honor the SPF routing decision. Local policy at the node claiming support for Algorithm 1 MUST NOT alter the SPF paths computed by Algorithm 1.</td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC8665" format="default" sectionFormat="of" derivedContent="RFC8665"/></td>
+            <xref target="RFC8665" format="default" sectionFormat="of"/></td>
         </tr>
         </tbody>
     </table>
@@ -1737,23 +1825,23 @@ module ietf-ospf-flex-algo {
           <td align="left" colspan="1" rowspan="1">IGP Metric</td>
           <td align="left" colspan="1" rowspan="1">IGP Metric</td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC9350" section="5.1" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc9350#section-5.1" derivedContent="RFC9350"/></td>
+            <xref target="RFC9350" section="5.1" sectionFormat="comma" format="default"/></td>
           <td align="left" colspan="1" rowspan="1">No</td>
         </tr>
         <tr>
           <td align="left" colspan="1" rowspan="1">1</td>
           <td align="left" colspan="1" rowspan="1">Min Unidirectional Link Delay</td>
-          <td align="left" colspan="1" rowspan="1">Min Unidirectional Link Delay as defined in <xref target="RFC8570" section="4.2" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc8570#section-4.2" derivedContent="RFC8570"/> and <xref target="RFC7471" section="4.2" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc7471#section-4.2" derivedContent="RFC7471"/></td>
+          <td align="left" colspan="1" rowspan="1">Min Unidirectional Link Delay as defined in <xref target="RFC8570" section="4.2" sectionFormat="comma" format="default"/> and <xref target="RFC7471" section="4.2" sectionFormat="comma" format="default"/></td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC9350" section="5.1" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc9350#section-5.1" derivedContent="RFC9350"/></td>
+            <xref target="RFC9350" section="5.1" sectionFormat="comma" format="default"/></td>
           <td align="left" colspan="1" rowspan="1">No</td>
         </tr>
         <tr>
           <td align="left" colspan="1" rowspan="1">2</td>
           <td align="left" colspan="1" rowspan="1">TE Default Metric</td>
-          <td align="left" colspan="1" rowspan="1">Traffic Engineering Default Metric as defined in <xref target="RFC5305" section="3.7" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc5305#section-3.7" derivedContent="RFC5305"/>  and Traffic Engineering Metric as defined in <xref target="RFC3630" section="2.5.5" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc8570#section-2.5.5" derivedContent="RFC3630"/> </td>
+          <td align="left" colspan="1" rowspan="1">Traffic Engineering Default Metric as defined in <xref target="RFC5305" section="3.7" sectionFormat="comma" format="default"/>  and Traffic Engineering Metric as defined in <xref target="RFC3630" section="2.5.5" sectionFormat="comma" format="default"/> </td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC9350" section="5.1" sectionFormat="comma" format="default" derivedLink="https://rfc-editor.org/rfc/rfc9350#section-5.1" derivedContent="RFC9350"/></td>
+            <xref target="RFC9350" section="5.1" sectionFormat="comma" format="default"/></td>
           <td align="left" colspan="1" rowspan="1">No</td>
         </tr>
         <tr>
@@ -1761,7 +1849,7 @@ module ietf-ospf-flex-algo {
           <td align="left" colspan="1" rowspan="1">Bandwidth Metric</td>
           <td align="left" colspan="1" rowspan="1">Bandwidth Metric</td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC9843" section="5.1" sectionFormat="comma" derivedContent="RFC9843"/></td>
+            <xref target="RFC9843" section="5.1" sectionFormat="comma"/></td>
           <td align="left" colspan="1" rowspan="1">Yes</td>
         </tr>
         <tr>
@@ -1769,7 +1857,7 @@ module ietf-ospf-flex-algo {
           <td align="left" colspan="1" rowspan="1">Reserved</td>
           <td align="left" colspan="1" rowspan="1">Reserved for User-Defined Metric</td>
           <td align="left" colspan="1" rowspan="1">
-            <xref target="RFC9843" section="5.1" sectionFormat="comma" derivedContent="RFC9843"/></td>
+            <xref target="RFC9843" section="5.1" sectionFormat="comma"/></td>
           <td align="left" colspan="1" rowspan="1">Yes</td>
         </tr>
         </tbody>
@@ -1797,7 +1885,7 @@ module ietf-ospf-flex-algo {
    </blockquote>
    <t>
     IANA is requested to add this note to <xref target="IANA-IGP-ALGO-Types" format="default"
-    sectionFormat="of" derivedContent="IANA-IGP-ALGO-Types"/>:
+    sectionFormat="of"/>:
    </t>
    <blockquote>
      <t indent="0">
@@ -1843,7 +1931,7 @@ module ietf-ospf-flex-algo {
         </blockquote>
       <t>
         IANA is requested to add this note to <xref target="IANA-IGP-Metric-Types" format="default"
-        sectionFormat="of" derivedContent="IANA-IGP-Metric-Types"/>:
+        sectionFormat="of"/>:
       </t>
         <blockquote>
           <t indent="0">
@@ -1962,21 +2050,28 @@ module ietf-ospf-flex-algo {
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.2119.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.3630.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.3688.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.4203.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.5305.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.6020.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.7308.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.7471.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.7684.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.7950.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8174.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8294.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8341.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8349.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8362.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8570.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8665.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8776.xml"/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9479.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9492.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9129.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9350.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9587.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9843.xml"/>
-      <reference anchor="IANA-IGP-ALGO-Types" target="https://www.iana.org/assignments/igp-parameters" quoteTitle="true" derivedAnchor="IANA-IGP-ALGO-Types">
+      <reference anchor="IANA-IGP-ALGO-Types" target="https://www.iana.org/assignments/igp-parameters" quoteTitle="true">
           <front>
             <title>IGP Algorithm Types</title>
             <author>
@@ -1985,7 +2080,7 @@ module ietf-ospf-flex-algo {
             <date/>
           </front>
         </reference>
-      <reference anchor="IANA-IGP-Metric-Types" target="https://www.iana.org/assignments/igp-parameters" quoteTitle="true" derivedAnchor="IANA-IGP-Metric-Types">
+      <reference anchor="IANA-IGP-Metric-Types" target="https://www.iana.org/assignments/igp-parameters" quoteTitle="true">
           <front>
             <title>IGP Metric-Type</title>
             <author>
@@ -1995,7 +2090,7 @@ module ietf-ospf-flex-algo {
           </front>
         </reference>
         <reference anchor="IANA-Link-Attr-Apps" target="https://www.iana.org/assignments/igp-parameters"
-                   quoteTitle="true" derivedAnchor="IANA-Link-Attribute-Application-Identifiers">
+                   quoteTitle="true">
           <front>
             <title>Link Attribute Application Identifiers</title>
             <author>
@@ -2004,7 +2099,7 @@ module ietf-ospf-flex-algo {
             <date/>
           </front>
         </reference>
-        <reference anchor="IANA-YANG-Parameters" target="https://www.iana.org/assignments/yang-parameters" quoteTitle="true" derivedAnchor="IANA-YANG-Parameters">
+        <reference anchor="IANA-YANG-Parameters" target="https://www.iana.org/assignments/yang-parameters" quoteTitle="true">
           <front>
             <title>YANG Module Names</title>
             <author>
@@ -2014,14 +2109,15 @@ module ietf-ospf-flex-algo {
           </front>
         </reference>
     </references>
-    <references title="Informative References">
+    <references>
+      <name>Informative References</name>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.4252.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.6241.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8040.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8340.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.8792.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9000.xml"/>
-      <xi:include href='https://xml.resource.org/public/rfc/bibxml-ids/reference.I-D.draft-ietf-tls-rfc8446bis-14.xml'/>
+      <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9846.xml"/>
       <xi:include href="https://xml2rfc.ietf.org/public/rfc/bibxml/reference.RFC.9907.xml"/>
     </references>
   </references>
@@ -2130,12 +2226,12 @@ module ietf-ospf-flex-algo {
       <t>
         This document defines the initial version of the IANA-maintained YANG
         module for Algorithm Types that mirrors the IANA "IGP Algorithm Types" registry
-        <xref target="IANA-IGP-ALGO-Types" format="default" sectionFormat="of" derivedContent="IANA-IGP-ALGO-Types"/>.
+        <xref target="IANA-IGP-ALGO-Types" format="default" sectionFormat="of"/>.
       </t>
       <t>
         This YANG module references <xref target="RFC8665"/>.
       </t>
-<sourcecode name="iana-igp-algo-types@2026-07-09.yang" type="yang" markers="true">
+<sourcecode name="iana-igp-algo-types@2026-12-06.yang" type="yang" markers="true">
 module iana-igp-algo-types {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:iana-igp-algo-types";
@@ -2195,7 +2291,7 @@ module iana-igp-algo-types {
      (https://www.iana.org/assignments/igp-parameters/
       igp-parameters.xhtml#igp-algorithm-types)";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial Version";
     reference
@@ -2253,14 +2349,14 @@ module iana-igp-algo-types {
       <t>
         This document defines the initial version of the IANA-maintained YANG
         module for IGP metric types that mirrors the IANA "IGP Metric-Type" registry
-        <xref target="IANA-IGP-Metric-Types" format="default" sectionFormat="of" derivedContent="IANA-IGP-Metric-Types"/>.
+        <xref target="IANA-IGP-Metric-Types" format="default" sectionFormat="of"/>.
       </t>
       <t>
         This YANG module references <xref target="RFC3630"/>, <xref target="RFC5305"/>,
         <xref target="RFC7471"/>, <xref target="RFC8570"/>, <xref target="RFC9350"/>, and
         <xref target="RFC9843"/>.
       </t>
-<sourcecode name="iana-igp-metric-types@2026-07-09.yang" type="yang" markers="true">
+<sourcecode name="iana-igp-metric-types@2026-12-06.yang" type="yang" markers="true">
 module iana-igp-metric-types {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:iana-igp-metric-types";
@@ -2314,7 +2410,7 @@ module iana-igp-metric-types {
      (https://www.iana.org/assignments/igp-parameters/
       igp-parameters.xhtml#igp-metric-type)";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial Version";
     reference
@@ -2383,13 +2479,12 @@ module iana-igp-metric-types {
         This document defines the initial version of the IANA-maintained YANG
         module for IGP application types that mirrors the
         IANA "Link Attribute Application Identifiers" registry
-        <xref target="IANA-Link-Attr-Apps" format="default" sectionFormat="of"
-              derivedContent="IANA-IGP-Link-Attribute-Apps"/>.
+        <xref target="IANA-Link-Attr-Apps" format="default" sectionFormat="of"/>.
       </t>
       <t>
-        This YANG module references <xref target="RFC9492"/>.
+        This YANG module references <xref target="RFC9350"/> and <xref target="RFC9479"/>.
       </t>
-<sourcecode name="iana-igp-link-attr-apps@2026-07-09.yang" type="yang" markers="true">
+<sourcecode name="iana-igp-link-attr-apps@2026-12-06.yang" type="yang" markers="true">
 module iana-igp-link-attr-apps {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:iana-igp-link-attr-apps";
@@ -2440,11 +2535,12 @@ module iana-igp-link-attr-apps {
      https://www.iana.org/assignments/yang-parameters.";
 
   reference
-    "Interior Gateway Protocol (IGP) Parameters, IGP Algorithm Types
+    "Interior Gateway Protocol (IGP) Parameters, Link Attribute
+     Application Identifiers
      (https://www.iana.org/assignments/igp-parameters/
       igp-parameters.xhtml#link-attribute-application-identifiers)";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial Version";
     reference

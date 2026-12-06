@@ -71,7 +71,7 @@ module ietf-ospf-link-attr {
      described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
      they appear in all capitals, as shown here.";
 
-  revision 2026-07-09 {
+  revision 2026-12-06 {
     description
       "Initial version";
     reference
@@ -233,7 +233,7 @@ module ietf-ospf-link-attr {
         type attr-advertise-mode;
         default "app-specific";
         description
-          "Advertisement for Link Free Alternates (LFA) - The
+          "Advertisement for Loop-Free Alternates (LFA) - The
            default will be 'app-specific'. ASLA advertisements will
            be advertised and used by default unless specified
            otherwise.";

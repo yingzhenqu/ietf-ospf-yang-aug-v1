@@ -14,7 +14,7 @@ module iana-igp-link-attr-apps {
      United States of America
 
      Tel:    +1 310 301 5800
-      &lt;mailto:iana@iana.org&gt;";
+      <mailto:iana@iana.org>";
   description
     "The YANG module defines the YANG data types for IANA-registered
      Interior Gateway Protocol (IGP) Application IDs used for Link
@@ -48,11 +48,12 @@ module iana-igp-link-attr-apps {
      https://www.iana.org/assignments/yang-parameters.";
 
   reference
-    "Interior Gateway Protocol (IGP) Parameters, IGP Algorithm Types
+    "Interior Gateway Protocol (IGP) Parameters, Link Attribute
+     Application Identifiers
      (https://www.iana.org/assignments/igp-parameters/
       igp-parameters.xhtml#link-attribute-application-identifiers)";
 
-  revision 2026-07-02 {
+  revision 2026-12-06 {
     description
       "Initial Version";
     reference
